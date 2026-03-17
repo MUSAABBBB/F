@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حركة الأجسام المشحونة والقوة المؤثرة على موصل</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050b18;
+    --bg2: #080f20;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #f59e0b;
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+    --card: rgba(15, 25, 50, 0.85);
+    --border: rgba(0, 212, 255, 0.15);
+    --glow: 0 0 30px rgba(0,212,255,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* animated background */
+  .bg-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    animation: floatParticle linear infinite;
+    opacity: 0;
+  }
+
+  @keyframes floatParticle {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.4; }
+    100% { transform: translateY(-100px) scale(1.5); opacity: 0; }
+  }
+
+  /* field lines background */
+  .field-lines {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .field-line {
+    position: absolute;
+    height: 100%;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, rgba(0,212,255,0.06), transparent);
+    animation: fieldPulse ease-in-out infinite;
+  }
+
+  @keyframes fieldPulse {
+    0%, 100% { opacity: 0.3; transform: scaleX(1); }
+    50% { opacity: 1; transform: scaleX(2); }
+  }
+
+  /* NAV */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(5,11,24,0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+  }
+
+  .nav-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 900;
+    font-size: 1.1rem;
+    color: var(--accent);
+  }
+
+  .nav-logo .icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    box-shadow: 0 0 15px rgba(0,212,255,0.3);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--accent); }
+
+  .nav-badge {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: white;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    z-index: 1;
+    min-height: 88vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 4rem 2rem;
+  }
+
+  .hero-content {
+    max-width: 820px;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(0,212,255,0.08);
+    border: 1px solid rgba(0,212,255,0.25);
+    color: var(--accent);
+    padding: 6px 18px;
+    border-radius: 30px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 2rem;
+    animation: fadeSlideUp 0.6s ease both;
+  }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero h1 {
+    font-family: 'Cairo', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    font-weight: 900;
+    line-height: 1.25;
+    margin-bottom: 1.5rem;
+    animation: fadeSlideUp 0.7s ease 0.1s both;
+  }
+
+  .hero h1 span {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero p {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    line-height: 1.8;
+    max-width: 600px;
+    margin: 0 auto 2.5rem;
+    animation: fadeSlideUp 0.7s ease 0.2s both;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: fadeSlideUp 0.7s ease 0.3s both;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #0099cc);
+    color: #050b18;
+    padding: 12px 28px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 0 20px rgba(0,212,255,0.3);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 30px rgba(0,212,255,0.5);
+  }
+
+  .btn-secondary {
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px 28px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: border-color 0.2s, background 0.2s;
+    background: rgba(255,255,255,0.03);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--accent);
+    background: rgba(0,212,255,0.05);
+  }
+
+  /* animated charge demo */
+  .hero-visual {
+    margin-top: 3rem;
+    position: relative;
+    height: 120px;
+    animation: fadeSlideUp 0.7s ease 0.4s both;
+  }
+
+  .charge-demo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    height: 100%;
+  }
+
+  .charge-particle {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 1.1rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  .charge-pos {
+    background: radial-gradient(circle, #ff6b6b, #c0392b);
+    color: white;
+    box-shadow: 0 0 20px rgba(255,107,107,0.6);
+    animation: pulsePos 2s ease-in-out infinite;
+  }
+
+  .charge-neg {
+    background: radial-gradient(circle, #00d4ff, #0066aa);
+    color: white;
+    box-shadow: 0 0 20px rgba(0,212,255,0.6);
+    animation: pulseNeg 2s ease-in-out infinite;
+  }
+
+  @keyframes pulsePos {
+    0%, 100% { box-shadow: 0 0 20px rgba(255,107,107,0.6); transform: scale(1); }
+    50% { box-shadow: 0 0 35px rgba(255,107,107,0.9); transform: scale(1.08); }
+  }
+
+  @keyframes pulseNeg {
+    0%, 100% { box-shadow: 0 0 20px rgba(0,212,255,0.6); transform: scale(1); }
+    50% { box-shadow: 0 0 35px rgba(0,212,255,0.9); transform: scale(1.08); }
+  }
+
+  .field-arrows {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin: 0 12px;
+  }
+
+  .arrow {
+    width: 18px;
+    height: 2px;
+    background: linear-gradient(to left, var(--accent), transparent);
+    position: relative;
+    animation: arrowFlow 1.5s ease-in-out infinite;
+  }
+
+  .arrow:nth-child(2) { animation-delay: 0.3s; }
+  .arrow:nth-child(3) { animation-delay: 0.6s; }
+
+  @keyframes arrowFlow {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+
+  /* SECTION */
+  .section {
+    position: relative;
+    z-index: 1;
+    padding: 5rem 2rem;
+  }
+
+  .section-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+  }
+
+  .section-label::before {
+    content: '';
+    width: 20px; height: 2px;
+    background: var(--accent);
+  }
+
+  .section-title {
+    font-family: 'Cairo', sans-serif;
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    font-weight: 900;
+    margin-bottom: 0.8rem;
+  }
+
+  .section-sub {
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1.7;
+    max-width: 600px;
+    margin-bottom: 3rem;
+  }
+
+  /* CARDS GRID */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .card:hover {
+    border-color: rgba(0,212,255,0.4);
+    transform: translateY(-4px);
+    box-shadow: var(--glow);
+  }
+
+  .card:hover::before { opacity: 1; }
+
+  .card-icon {
+    width: 52px; height: 52px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .card-icon.blue { background: rgba(0,212,255,0.1); border: 1px solid rgba(0,212,255,0.2); }
+  .card-icon.purple { background: rgba(124,58,237,0.1); border: 1px solid rgba(124,58,237,0.2); }
+  .card-icon.amber { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.2); }
+  .card-icon.green { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.2); }
+
+  .card h3 {
+    font-family: 'Cairo', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 800;
+    margin-bottom: 0.6rem;
+  }
+
+  .card p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+
+  /* FORMULA SECTION */
+  .formula-section {
+    background: linear-gradient(135deg, rgba(0,212,255,0.03), rgba(124,58,237,0.05));
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3rem;
+    margin: 3rem 0;
+  }
+
+  .formula-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+
+  .formula-card {
+    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(0,212,255,0.12);
+    border-radius: 14px;
+    padding: 1.5rem;
+    text-align: center;
+    transition: border-color 0.3s;
+  }
+
+  .formula-card:hover { border-color: var(--accent); }
+
+  .formula-label {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.8rem;
+  }
+
+  .formula-eq {
+    font-family: 'Cairo', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: var(--accent);
+    margin-bottom: 0.8rem;
+    text-shadow: 0 0 15px rgba(0,212,255,0.4);
+  }
+
+  .formula-desc {
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    line-height: 1.6;
+  }
+
+  .formula-vars {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin-top: 0.8rem;
+  }
+
+  .var-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(0,212,255,0.04);
+    border-radius: 6px;
+    padding: 4px 10px;
+  }
+
+  .var-symbol { color: var(--accent); font-weight: 700; font-size: 0.9rem; }
+  .var-name { color: var(--text-muted); font-size: 0.8rem; }
+
+  /* LORENTZ VISUAL */
+  .lorentz-section {
+    background: var(--bg2);
+    border-radius: 20px;
+    padding: 3rem;
+    border: 1px solid var(--border);
+    margin-top: 2rem;
+  }
+
+  .lorentz-visual {
+    display: flex;
+    justify-content: center;
+    margin: 2rem 0;
+  }
+
+  .lorentz-svg {
+    width: 100%;
+    max-width: 500px;
+    height: 280px;
+  }
+
+  /* STEPS */
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+
+  .step {
+    display: flex;
+    gap: 1.2rem;
+    align-items: flex-start;
+  }
+
+  .step-num {
+    width: 36px; height: 36px;
+    min-width: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 0.85rem;
+    color: white;
+    box-shadow: 0 0 12px rgba(0,212,255,0.3);
+  }
+
+  .step-content h4 {
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+  }
+
+  .step-content p {
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+
+  /* QUIZ */
+  .quiz-section {
+    background: linear-gradient(135deg, rgba(124,58,237,0.08), rgba(0,212,255,0.05));
+    border: 1px solid rgba(124,58,237,0.2);
+    border-radius: 20px;
+    padding: 3rem;
+  }
+
+  .quiz-question {
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.8rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .quiz-q {
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 1rem;
+    line-height: 1.6;
+  }
+
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .quiz-opt {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 10px 14px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+    text-align: right;
+  }
+
+  .quiz-opt:hover {
+    border-color: var(--accent);
+    background: rgba(0,212,255,0.06);
+  }
+
+  .quiz-opt.correct {
+    border-color: #10b981;
+    background: rgba(16,185,129,0.1);
+    color: #10b981;
+  }
+
+  .quiz-opt.wrong {
+    border-color: #ef4444;
+    background: rgba(239,68,68,0.1);
+    color: #ef4444;
+  }
+
+  /* TABLE */
+  .comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1.5rem;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .comparison-table th {
+    background: linear-gradient(135deg, rgba(0,212,255,0.15), rgba(124,58,237,0.1));
+    padding: 14px 18px;
+    text-align: right;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: var(--accent);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .comparison-table td {
+    padding: 13px 18px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+
+  .comparison-table tr:hover td {
+    background: rgba(0,212,255,0.03);
+  }
+
+  .comparison-table tr:last-child td { border-bottom: none; }
+
+  /* HIGHLIGHT BOX */
+  .highlight-box {
+    background: rgba(245,158,11,0.07);
+    border: 1px solid rgba(245,158,11,0.25);
+    border-right: 4px solid var(--accent3);
+    border-radius: 10px;
+    padding: 1.2rem 1.5rem;
+    margin: 1.5rem 0;
+  }
+
+  .highlight-box .hl-title {
+    color: var(--accent3);
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-bottom: 0.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .highlight-box p {
+    color: var(--text);
+    font-size: 0.88rem;
+    line-height: 1.7;
+  }
+
+  /* FOOTER */
+  footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 3rem 2rem;
+    text-align: center;
+  }
+
+  .footer-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .footer-logo {
+    font-family: 'Cairo', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 900;
+    color: var(--accent);
+    margin-bottom: 0.6rem;
+  }
+
+  footer p {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 2rem 0;
+  }
+
+  /* scroll reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* unit badge */
+  .unit-info {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 2rem;
+    justify-content: center;
+    animation: fadeSlideUp 0.7s ease 0.35s both;
+  }
+
+  .unit-tag {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .unit-tag span { color: var(--text); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- Animated background -->
+<div class="field-lines" id="fieldLines"></div>
+<div class="bg-canvas" id="bgCanvas"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <div class="icon">⚡</div>
+      فيزياء | الحادي عشر
+    </div>
+    <ul class="nav-links">
+      <li><a href="#concepts">المفاهيم</a></li>
+      <li><a href="#formulas">القوانين</a></li>
+      <li><a href="#lorentz">قانون لورنتز</a></li>
+      <li><a href="#quiz">اختبار نفسك</a></li>
+    </ul>
+    <div class="nav-badge">الوحدة التاسعة</div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">⚛️ الوحدة التاسعة — المغناطيسية</div>
+
+    <h1>حركة الأجسام المشحونة<br><span>والقوة المؤثرة على موصل</span></h1>
+
+    <p>
+      تعلّم كيف تتحرك الجسيمات المشحونة داخل المجالات المغناطيسية،
+      وكيف تؤثر هذه المجالات على الموصلات الحاملة للتيار الكهربائي.
+    </p>
+
+    <div class="hero-cta">
+      <a href="#concepts" class="btn-primary">ابدأ التعلم ←</a>
+      <a href="#quiz" class="btn-secondary">اختبر نفسك</a>
+    </div>
+
+    <div class="unit-info">
+      <div class="unit-tag">📚 المادة: <span>الفيزياء</span></div>
+      <div class="unit-tag">🎓 الصف: <span>الحادي عشر</span></div>
+      <div class="unit-tag">📖 الوحدة: <span>التاسعة</span></div>
+      <div class="unit-tag">🌍 المنهج: <span>اليمني</span></div>
+    </div>
+
+    <!-- animated charges -->
+    <div class="hero-visual">
+      <div class="charge-demo">
+        <div class="charge-particle charge-pos">+</div>
+        <div class="field-arrows">
+          <div class="arrow"></div>
+          <div class="arrow"></div>
+          <div class="arrow"></div>
+        </div>
+        <div style="font-size:1.5rem; color:var(--accent); font-weight:900; margin:0 10px;">B⃗</div>
+        <div class="field-arrows">
+          <div class="arrow"></div>
+          <div class="arrow"></div>
+          <div class="arrow"></div>
+        </div>
+        <div class="charge-particle charge-neg">−</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONCEPTS SECTION -->
+<section class="section" id="concepts">
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="section-label">المفاهيم الأساسية</div>
+      <h2 class="section-title">ماذا ستتعلم في هذا الدرس؟</h2>
+      <p class="section-sub">يتناول هذا الدرس تأثير المجال المغناطيسي على الجسيمات المشحونة المتحركة والموصلات الحاملة للتيار</p>
+    </div>
+
+    <div class="cards-grid reveal">
+      <div class="card">
+        <div class="card-icon blue">🧲</div>
+        <h3>القوة على جسيم مشحون</h3>
+        <p>عندما يتحرك جسيم مشحون بشحنة q بسرعة v في مجال مغناطيسي B، تؤثر عليه قوة مغناطيسية تُسمى قوة لورنتز.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon purple">🔄</div>
+        <h3>الحركة الدائرية</h3>
+        <p>تُسبب القوة المغناطيسية دورانَ الجسيم المشحون في مسار دائري لأن القوة تكون دائماً عمودية على السرعة.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon amber">⚡</div>
+        <h3>القوة على موصل يحمل تياراً</h3>
+        <p>الموصل الذي يحمل تياراً كهربائياً داخل مجال مغناطيسي يتعرض لقوة ميكانيكية تسبب حركته.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon green">🧭</div>
+        <h3>قاعدة اليد اليسرى</h3>
+        <p>تُستخدم لتحديد اتجاه القوة المؤثرة على موصل يحمل تياراً في مجال مغناطيسي (للشحنات الموجبة).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FORMULAS SECTION -->
+<section class="section" id="formulas" style="padding-top:0">
+  <div class="section-inner">
+    <div class="formula-section reveal">
+      <div class="section-label">القوانين الرياضية</div>
+      <h2 class="section-title">المعادلات الأساسية</h2>
+
+      <div class="formula-grid">
+
+        <div class="formula-card">
+          <div class="formula-label">قوة لورنتز على جسيم مشحون</div>
+          <div class="formula-eq">F = qvB sinθ</div>
+          <div class="formula-vars">
+            <div class="var-item"><span class="var-symbol">F</span><span class="var-name">القوة المغناطيسية (نيوتن)</span></div>
+            <div class="var-item"><span class="var-symbol">q</span><span class="var-name">الشحنة الكهربائية (كولوم)</span></div>
+            <div class="var-item"><span class="var-symbol">v</span><span class="var-name">سرعة الجسيم (م/ث)</span></div>
+            <div class="var-item"><span class="var-symbol">B</span><span class="var-name">شدة المجال المغناطيسي (تسلا)</span></div>
+            <div class="var-item"><span class="var-symbol">θ</span><span class="var-name">الزاوية بين v و B</span></div>
+          </div>
+        </div>
+
+        <div class="formula-card">
+          <div class="formula-label">قوة على موصل يحمل تياراً</div>
+          <div class="formula-eq">F = BIL sinθ</div>
+          <div class="formula-vars">
+            <div class="var-item"><span class="var-symbol">F</span><span class="var-name">القوة المغناطيسية (نيوتن)</span></div>
+            <div class="var-item"><span class="var-symbol">B</span><span class="var-name">شدة المجال المغناطيسي (تسلا)</span></div>
+            <div class="var-item"><span class="var-symbol">I</span><span class="var-name">شدة التيار الكهربائي (أمبير)</span></div>
+            <div class="var-item"><span class="var-symbol">L</span><span class="var-name">طول الموصل داخل المجال (م)</span></div>
+            <div class="var-item"><span class="var-symbol">θ</span><span class="var-name">الزاوية بين التيار و B</span></div>
+          </div>
+        </div>
+
+        <div class="formula-card">
+          <div class="formula-label">نصف قطر المسار الدائري</div>
+          <div class="formula-eq">r = mv / qB</div>
+          <div class="formula-vars">
+            <div class="var-item"><span class="var-symbol">r</span><span class="var-name">نصف القطر (م)</span></div>
+            <div class="var-item"><span class="var-symbol">m</span><span class="var-name">كتلة الجسيم (كغ)</span></div>
+            <div class="var-item"><span class="var-symbol">v</span><span class="var-name">السرعة (م/ث)</span></div>
+            <div class="var-item"><span class="var-symbol">q</span><span class="var-name">الشحنة (كولوم)</span></div>
+            <div class="var-item"><span class="var-symbol">B</span><span class="var-name">المجال المغناطيسي (تسلا)</span></div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="highlight-box" style="margin-top:2rem">
+        <div class="hl-title">⚠️ حالات خاصة مهمة</div>
+        <p>
+          • إذا كانت السرعة <strong>موازية للمجال</strong> (θ = 0° أو 180°): القوة = صفر، لا تحدث حركة دائرية.<br>
+          • إذا كانت السرعة <strong>عمودية على المجال</strong> (θ = 90°): القوة تكون <strong>أقصاها</strong> وتساوي qvB، ويتحرك الجسيم في دائرة كاملة.<br>
+          • الشحنة الموجبة والسالبة يتحركان في <strong>اتجاهين متعاكسين</strong> في نفس المجال.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LORENTZ SECTION -->
+<section class="section" id="lorentz" style="padding-top:0">
+  <div class="section-inner">
+    <div class="lorentz-section reveal">
+      <div class="section-label">قانون لورنتز بالتفصيل</div>
+      <h2 class="section-title">كيف تتحرك الجسيمات المشحونة؟</h2>
+
+      <!-- SVG diagram -->
+      <div class="lorentz-visual">
+        <svg class="lorentz-svg" viewBox="0 0 500 280" xmlns="http://www.w3.org/2000/svg">
+          <!-- background -->
+          <rect width="500" height="280" fill="rgba(0,0,0,0.3)" rx="12"/>
+
+          <!-- field dots (B into page) -->
+          <g fill="#7c3aed" opacity="0.5">
+            <text x="60" y="55" font-size="14" text-anchor="middle">×</text>
+            <text x="120" y="55" font-size="14" text-anchor="middle">×</text>
+            <text x="180" y="55" font-size="14" text-anchor="middle">×</text>
+            <text x="240" y="55" font-size="14" text-anchor="middle">×</text>
+            <text x="300" y="55" font-size="14" text-anchor="middle">×</text>
+            <text x="360" y="55" font-size="14" text-anchor="middle">×</text>
+            <text x="420" y="55" font-size="14" text-anchor="middle">×</text>
+            <text x="60" y="105" font-size="14" text-anchor="middle">×</text>
+            <text x="120" y="105" font-size="14" text-anchor="middle">×</text>
+            <text x="180" y="105" font-size="14" text-anchor="middle">×</text>
+            <text x="240" y="105" font-size="14" text-anchor="middle">×</text>
+            <text x="300" y="105" font-size="14" text-anchor="middle">×</text>
+            <text x="360" y="105" font-size="14" text-anchor="middle">×</text>
+            <text x="420" y="105" font-size="14" text-anchor="middle">×</text>
+            <text x="60" y="155" font-size="14" text-anchor="middle">×</text>
+            <text x="120" y="155" font-size="14" text-anchor="middle">×</text>
+            <text x="180" y="155" font-size="14" text-anchor="middle">×</text>
+            <text x="240" y="155" font-size="14" text-anchor="middle">×</text>
+            <text x="300" y="155" font-size="14" text-anchor="middle">×</text>
+            <text x="360" y="155" font-size="14" text-anchor="middle">×</text>
+            <text x="420" y="155" font-size="14" text-anchor="middle">×</text>
+          </g>
+
+          <!-- B label -->
+          <text x="460" y="105" font-size="12" fill="#7c3aed" font-weight="bold" font-family="Cairo, sans-serif">B</text>
+          <text x="455" y="120" font-size="10" fill="#7c3aed" font-family="Cairo, sans-serif">(داخل)</text>
+
+          <!-- circular path -->
+          <circle cx="250" cy="130" r="75" fill="none" stroke="#00d4ff" stroke-width="1.5" stroke-dasharray="5,3" opacity="0.5"/>
+
+          <!-- moving particle (animated) -->
+          <circle id="movingParticle" cx="250" cy="55" r="10" fill="#ff6b6b">
+            <animateMotion dur="3s" repeatCount="indefinite">
+              <mpath href="#circPath"/>
+            </animateMotion>
+          </circle>
+          <path id="circPath" d="M250,55 A75,75 0 1,1 249.9,55" fill="none"/>
+
+          <!-- + label on particle -->
+          <text font-size="14" fill="white" font-weight="bold" text-anchor="middle">
+            <animateMotion dur="3s" repeatCount="indefinite">
+              <mpath href="#circPath"/>
+            </animateMotion>
+            +
+          </text>
+
+          <!-- velocity arrow (illustrative) -->
+          <line x1="250" y1="55" x2="320" y2="55" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrowY)"/>
+          <text x="335" y="59" font-size="11" fill="#f59e0b" font-family="Cairo, sans-serif">v</text>
+
+          <!-- force arrow (illustrative) -->
+          <line x1="250" y1="55" x2="250" y2="130" stroke="#10b981" stroke-width="2" marker-end="url(#arrowG)"/>
+          <text x="255" y="100" font-size="11" fill="#10b981" font-family="Cairo, sans-serif">F</text>
+
+          <!-- markers -->
+          <defs>
+            <marker id="arrowY" markerWidth="8" markerHeight="8" refX="4" refY="2" orient="auto">
+              <path d="M0,0 L0,4 L7,2 z" fill="#f59e0b"/>
+            </marker>
+            <marker id="arrowG" markerWidth="8" markerHeight="8" refX="4" refY="2" orient="auto">
+              <path d="M0,0 L0,4 L7,2 z" fill="#10b981"/>
+            </marker>
+          </defs>
+
+          <!-- legend -->
+          <rect x="20" y="200" width="460" height="60" fill="rgba(0,0,0,0.3)" rx="8"/>
+          <circle cx="50" cy="225" r="6" fill="#ff6b6b"/>
+          <text x="62" y="229" font-size="10" fill="#e2e8f0" font-family="Tajawal, sans-serif">جسيم مشحون (+)</text>
+          <line x1="155" y1="225" x2="180" y2="225" stroke="#f59e0b" stroke-width="2"/>
+          <text x="185" y="229" font-size="10" fill="#e2e8f0" font-family="Tajawal, sans-serif">السرعة v</text>
+          <line x1="255" y1="225" x2="280" y2="225" stroke="#10b981" stroke-width="2"/>
+          <text x="285" y="229" font-size="10" fill="#e2e8f0" font-family="Tajawal, sans-serif">قوة لورنتز F</text>
+          <text x="375" y="229" font-size="10" fill="#7c3aed" font-family="Tajawal, sans-serif">× المجال B (داخل الصفحة)</text>
+
+          <!-- title -->
+          <text x="250" y="262" font-size="11" fill="#94a3b8" text-anchor="middle" font-family="Tajawal, sans-serif">حركة جسيم مشحون في مجال مغناطيسي منتظم — مسار دائري</text>
+        </svg>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>اتجاه القوة المغناطيسية</h4>
+            <p>القوة المغناطيسية تكون دائماً عمودية على كلٍّ من اتجاه السرعة والمجال المغناطيسي معاً — لذلك لا تعمل على تغيير مقدار السرعة بل تغير اتجاهها فقط.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>تحديد الاتجاه بقاعدة اليد اليسرى</h4>
+            <p>افرد أصابع اليد اليسرى في اتجاه حركة الشحنة الموجبة (أو عكس اتجاه الشحنة السالبة)، ثم أثنِ الأصابع في اتجاه المجال المغناطيسي B، يشير الإبهام إلى اتجاه القوة.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h4>القوة على موصل (التطبيق العملي)</h4>
+            <p>في المحرك الكهربائي، الموصل الحامل للتيار يتعرض لقوة مغناطيسية تسبب دورانه. هذا هو المبدأ الأساسي الذي يقوم عليه المحرك الكهربائي.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARISON TABLE -->
+<section class="section" style="padding-top:0">
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="section-label">المقارنة</div>
+      <h2 class="section-title">جسيم مشحون vs موصل يحمل تياراً</h2>
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>الحالة</th>
+            <th>القانون</th>
+            <th>الشرط لأقصى قوة</th>
+            <th>الشرط لصفر قوة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>🔴 جسيم مشحون متحرك</td>
+            <td style="color:var(--accent); font-weight:700">F = qvB sinθ</td>
+            <td>السرعة ⊥ المجال (θ=90°)</td>
+            <td>السرعة ∥ المجال (θ=0°)</td>
+          </tr>
+          <tr>
+            <td>🔵 موصل يحمل تياراً</td>
+            <td style="color:var(--accent); font-weight:700">F = BIL sinθ</td>
+            <td>التيار ⊥ المجال (θ=90°)</td>
+            <td>التيار ∥ المجال (θ=0°)</td>
+          </tr>
+          <tr>
+            <td>🟢 حركة جسيم في مجال منتظم</td>
+            <td style="color:var(--accent); font-weight:700">r = mv/qB</td>
+            <td>مسار دائري كامل</td>
+            <td>حركة مستقيمة (لا انحراف)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- QUIZ SECTION -->
+<section class="section" id="quiz" style="padding-top:0">
+  <div class="section-inner">
+    <div class="quiz-section reveal">
+      <div class="section-label">اختبر فهمك</div>
+      <h2 class="section-title">أسئلة على الدرس</h2>
+      <p class="section-sub">اختر الإجابة الصحيحة لكل سؤال</p>
+
+      <!-- Q1 -->
+      <div class="quiz-question">
+        <div class="quiz-q">١. إذا كانت زاوية السرعة مع المجال المغناطيسي تساوي صفراً، فإن القوة المغناطيسية على الجسيم المشحون تساوي:</div>
+        <div class="quiz-options">
+          <div class="quiz-opt" onclick="checkAnswer(this, false)">أ. qvB</div>
+          <div class="quiz-opt" onclick="checkAnswer(this, false)">ب. qvB/2</div>
+          <div class="quiz-opt" onclick="checkAnswer(this, true)">ج. صفر</div>
+          <div class="quiz-opt" onclick="checkAnswer(this, false)">د. 2qvB</div>
+        </div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="quiz-question">
+        <div class="quiz-q">٢. ما القانون الصحيح للقوة المؤثرة على موصل يحمل تياراً في مجال مغناطيسي؟</div>
+        <div class="quiz-options">
+          <div class="quiz-opt" onclick="checkAnswer(this, false)">أ. F = qvB sinθ</div>
+          <div class="quiz-opt" onclick="checkAnswer(this, true)">ب. F = BIL sinθ</div>
+          <div class="quiz-opt" onclick="checkAnswer(this, false)">ج. F = mv/qB</div>
+          <div class="quiz-opt" onclick="checkAnswer(this, false)">د. F = IL/B</div>
+        </div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="quiz-question">
+        <div class="quiz-q">٣. جسيم مشحون يتحرك بسرعة عمودية على مجال مغناطيسي منتظم. ما شكل مساره؟</div>
+        <div class="quiz-options">
+          <div class="quiz-opt" onclick="checkAnswer(this, false)">أ. مستقيم</div>
+          <div class="quiz-opt" onclick="checkAnswer(this, false)">ب. قطع مكافئ</div>
+          <div class="quiz-opt" onclick="checkAnswer(this, true)">ج. دائري</div>
+          <div class="quiz-opt" onclick="checkAnswer(this, false)">د. بيضاوي</div>
+        </div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="quiz-question">
+        <div class="quiz-q">٤. ما الأداة التي تُستخدم لتحديد اتجاه القوة على موصل يحمل تياراً في مجال مغناطيسي؟</div>
+        <div class="quiz-options">
+          <div class="quiz-opt" onclick="checkAnswer(this, false)">أ. قاعدة اليد اليمنى للجسيمات</div>
+          <div class="quiz-opt" onclick="checkAnswer(this, true)">ب. قاعدة اليد اليسرى (فليمنج)</div>
+          <div class="quiz-opt" onclick="checkAnswer(this, false)">ج. قانون أوم</div>
+          <div class="quiz-opt" onclick="checkAnswer(this, false)">د. قاعدة اللولب</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">⚡ فيزياء الحادي عشر</div>
+    <p>الوحدة التاسعة — حركة الأجسام المشحونة والقوة المؤثرة على موصل</p>
+    <div class="divider"></div>
+    <p style="font-size:0.8rem">المنهج اليمني | الصف الحادي عشر | الفصل الثاني</p>
+  </div>
+</footer>
+
+<script>
+  // Generate field lines
+  const fl = document.getElementById('fieldLines');
+  for (let i = 0; i < 12; i++) {
+    const line = document.createElement('div');
+    line.className = 'field-line';
+    line.style.right = (i * 9) + '%';
+    line.style.animationDuration = (3 + Math.random() * 4) + 's';
+    line.style.animationDelay = (Math.random() * 3) + 's';
+    fl.appendChild(line);
+  }
+
+  // Generate floating particles
+  const canvas = document.getElementById('bgCanvas');
+  const colors = ['#00d4ff', '#7c3aed', '#f59e0b', '#10b981', '#ff6b6b'];
+  for (let i = 0; i < 25; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = 4 + Math.random() * 8;
+    p.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random() * 100}%;
+      background:${colors[Math.floor(Math.random() * colors.length)]};
+      animation-duration:${8 + Math.random() * 12}s;
+      animation-delay:${Math.random() * 8}s;
+    `;
+    canvas.appendChild(p);
+  }
+
+  // Quiz answer checker
+  function checkAnswer(el, isCorrect) {
+    const opts = el.parentElement.querySelectorAll('.quiz-opt');
+    opts.forEach(o => { o.onclick = null; o.style.pointerEvents = 'none'; });
+    el.classList.add(isCorrect ? 'correct' : 'wrong');
+    if (isCorrect) {
+      el.innerHTML = '✓ ' + el.innerHTML + ' — إجابة صحيحة! 🎉';
+    } else {
+      el.innerHTML = '✗ ' + el.innerHTML + ' — حاول مرة أخرى';
+      opts.forEach(o => {
+        if (o.getAttribute('onclick') || o === el) return;
+      });
+    }
+  }
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  reveals.forEach(r => observer.observe(r));
+
+  // Smooth scroll
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+</script>
+</body>
+</html>
